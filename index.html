@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Conflict Management Styles Assessment</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F5F0EB;
+    --surface: #FFFFFF;
+    --text: #2C2825;
+    --text-secondary: #7A746D;
+    --accent: #C45D3E;
+    --accent-light: #F2DDD6;
+    --accent-hover: #A8482D;
+    --border: #E2DCD6;
+    --competing: #D94F4F;
+    --accommodating: #4FA5D9;
+    --compromising: #D9A84F;
+    --avoiding: #8B7EC8;
+    --collaborating: #4FB87A;
+    --shadow: 0 2px 16px rgba(44,40,37,0.06);
+    --shadow-lg: 0 8px 40px rgba(44,40,37,0.10);
+    --radius: 14px;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Source Sans 3', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    line-height: 1.6;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 640px;
+    position: relative;
+  }
+
+  /* ── Intro Screen ── */
+  .intro {
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+    padding: 56px 48px;
+    text-align: center;
+    animation: fadeUp 0.5s ease-out;
+  }
+
+  .intro-icon {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: var(--accent-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 28px;
+    font-size: 32px;
+  }
+
+  .intro h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    font-weight: 400;
+    margin-bottom: 16px;
+    color: var(--text);
+    letter-spacing: -0.3px;
+  }
+
+  .intro p {
+    color: var(--text-secondary);
+    font-size: 16px;
+    margin-bottom: 36px;
+    max-width: 440px;
+    margin-left: auto;
+    margin-right: auto;
+    font-weight: 300;
+  }
+
+  /* ── Buttons ── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 32px;
+    border: none;
+    border-radius: 10px;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    letter-spacing: 0.2px;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(196,93,62,0.3); }
+  .btn-primary:disabled { background: var(--border); color: var(--text-secondary); cursor: not-allowed; transform: none; box-shadow: none; }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--text-secondary);
+    border: 1.5px solid var(--border);
+  }
+  .btn-secondary:hover { border-color: var(--text-secondary); color: var(--text); }
+
+  /* ── Quiz Card ── */
+  .quiz-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    animation: fadeUp 0.4s ease-out;
+  }
+
+  .quiz-header {
+    padding: 28px 40px 0;
+  }
+
+  .progress-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .progress-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 4px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 4px;
+    transition: width 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+
+  .quiz-body {
+    padding: 32px 40px 40px;
+  }
+
+  .question-number {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 12px;
+  }
+
+  .question-text {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.45;
+    margin-bottom: 32px;
+    color: var(--text);
+  }
+
+  /* ── Options ── */
+  .options { display: flex; flex-direction: column; gap: 10px; }
+
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 20px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    user-select: none;
+  }
+  .option:hover { border-color: #C8C2BB; background: #FAFAF8; }
+  .option.selected { border-color: var(--accent); background: var(--accent-light); }
+
+  .option-radio {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+  }
+  .option.selected .option-radio {
+    border-color: var(--accent);
+  }
+  .option.selected .option-radio::after {
+    content: '';
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: popIn 0.2s ease-out;
+  }
+
+  .option-label {
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--text);
+  }
+  .option-label span {
+    color: var(--text-secondary);
+    font-weight: 300;
+    margin-left: 2px;
+  }
+
+  /* ── Footer ── */
+  .quiz-footer {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 40px 32px;
+  }
+
+  /* ── Results ── */
+  .results {
+    animation: fadeUp 0.5s ease-out;
+  }
+
+  .results-header {
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+    padding: 48px 40px 40px;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+
+  .results-header h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    font-weight: 400;
+    margin-bottom: 8px;
+  }
+
+  .results-header p {
+    color: var(--text-secondary);
+    font-size: 15px;
+    font-weight: 300;
+  }
+
+  .dominant-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 24px;
+    border-radius: 50px;
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 20px;
+    color: #fff;
+  }
+
+  .score-cards { display: flex; flex-direction: column; gap: 12px; }
+
+  .score-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 28px 32px;
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    transition: all 0.2s ease;
+    border-left: 4px solid transparent;
+  }
+  .score-card.highlight { border-left-width: 4px; box-shadow: var(--shadow-lg); }
+
+  .score-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .score-info { flex: 1; }
+
+  .score-name-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+
+  .score-name {
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .score-value {
+    font-size: 22px;
+    font-weight: 700;
+    font-family: 'DM Serif Display', serif;
+  }
+
+  .score-bar-track {
+    width: 100%;
+    height: 6px;
+    background: var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+
+  .score-bar-fill {
+    height: 100%;
+    border-radius: 6px;
+    transition: width 1s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+
+  .score-desc {
+    font-size: 14px;
+    color: var(--text-secondary);
+    font-weight: 300;
+    line-height: 1.55;
+  }
+
+  .restart-row {
+    text-align: center;
+    margin-top: 24px;
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  /* ── Email Modal ── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(44,40,37,0.45);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 24px;
+    animation: fadeIn 0.2s ease-out;
+  }
+
+  .modal {
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+    padding: 40px;
+    width: 100%;
+    max-width: 440px;
+    animation: scaleIn 0.25s ease-out;
+  }
+
+  .modal-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    background: var(--accent-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    margin-bottom: 20px;
+  }
+
+  .modal h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    font-weight: 400;
+    margin-bottom: 6px;
+  }
+
+  .modal p {
+    color: var(--text-secondary);
+    font-size: 14px;
+    font-weight: 300;
+    margin-bottom: 24px;
+  }
+
+  .email-input-group {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .email-input {
+    flex: 1;
+    padding: 13px 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 15px;
+    color: var(--text);
+    background: #FAFAF8;
+    outline: none;
+    transition: border-color 0.2s ease;
+  }
+  .email-input:focus { border-color: var(--accent); background: #fff; }
+  .email-input::placeholder { color: #B8B2AB; }
+
+  .modal-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .modal-hint {
+    font-size: 12px;
+    color: var(--text-secondary);
+    font-weight: 300;
+  }
+
+  .btn-email {
+    background: var(--accent);
+    color: #fff;
+    padding: 13px 24px;
+  }
+  .btn-email:hover { background: var(--accent-hover); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(196,93,62,0.3); }
+  .btn-email:disabled { background: var(--border); color: var(--text-secondary); cursor: not-allowed; transform: none; box-shadow: none; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes scaleIn {
+    from { opacity: 0; transform: scale(0.95) translateY(8px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  /* ── Animations ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes popIn {
+    from { transform: scale(0); }
+    to { transform: scale(1); }
+  }
+
+  .slide-enter {
+    animation: slideIn 0.35s ease-out;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(30px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  .slide-back {
+    animation: slideBack 0.35s ease-out;
+  }
+  @keyframes slideBack {
+    from { opacity: 0; transform: translateX(-30px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 600px) {
+    .intro { padding: 40px 28px; }
+    .intro h1 { font-size: 24px; }
+    .quiz-header { padding: 24px 24px 0; }
+    .quiz-body { padding: 24px 24px 32px; }
+    .quiz-footer { padding: 0 24px 24px; }
+    .question-text { font-size: 19px; }
+    .results-header { padding: 36px 24px 32px; }
+    .score-card { padding: 22px 20px; }
+    .modal { padding: 28px 24px; }
+    .email-input-group { flex-direction: column; }
+    .modal-footer { flex-direction: column; gap: 12px; align-items: stretch; text-align: center; }
+    .modal-hint { text-align: center; }
+    .modal-footer > div { justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container" id="app"></div>
+
+<script>
+const QUESTIONS = [
+  "I explore issues with others to find solutions that meet everyone's needs.",
+  "I try to negotiate and adopt a give-and-take approach to problem situations.",
+  "I try to meet the expectations of others.",
+  "I would argue my case and insist on the merits of my point of view.",
+  "When there is a disagreement, I gather as much information as I can and keep the lines of communication open.",
+  "When I find myself in an argument, I usually say very little and try to leave as soon as possible.",
+  "I try to see conflicts from both sides. What do I need? What does the other person need? What are the issues involved?",
+  "I prefer to compromise when solving problems and just move on.",
+  "I find conflicts challenging and exhilarating; I enjoy the battle of wits.",
+  "Being at odds with other people makes me feel uncomfortable and anxious.",
+  "I try to accommodate the wishes of my friends and family.",
+  "I can figure out what needs to be done and I am usually right.",
+  "To break deadlocks, I would meet people halfway.",
+  "I may not get what I want but it's a small price to pay for keeping the peace.",
+  "I avoid hard feelings by keeping my disagreements with others to myself."
+];
+
+const OPTIONS = [
+  { value: 1, label: "Rarely", desc: "almost never" },
+  { value: 2, label: "Sometimes", desc: "once in a while" },
+  { value: 3, label: "Often", desc: "most of the time" },
+  { value: 4, label: "Always", desc: "without exception" }
+];
+
+const STYLES = {
+  competing:      { name: "Competing",      questions: [4,9,12],  color: "var(--competing)",      icon: "⚔️", bgLight: "#FADED8" },
+  accommodating:  { name: "Accommodating",  questions: [3,11,14], color: "var(--accommodating)",  icon: "🤝", bgLight: "#D8EBF7" },
+  compromising:   { name: "Compromising",   questions: [2,8,13],  color: "var(--compromising)",   icon: "⚖️", bgLight: "#F7EDD8" },
+  avoiding:       { name: "Avoiding",       questions: [6,10,15], color: "var(--avoiding)",       icon: "🛡️", bgLight: "#E5E0F5" },
+  collaborating:  { name: "Collaborating",  questions: [1,5,7],   color: "var(--collaborating)",  icon: "💡", bgLight: "#D8F2E3" }
+};
+
+const DESCRIPTIONS = {
+  competing:     "You pursue your own goals firmly, sometimes at the expense of others. This assertive style works in emergencies or when quick, decisive action is needed — but overuse can damage relationships.",
+  accommodating: "You prioritize others' needs and concerns over your own to maintain harmony. This cooperative approach builds goodwill and is valuable when the issue matters more to the other person — but it can lead to resentment if overused.",
+  compromising:  "You seek a practical middle ground where each side gives up something. This expedient approach works well under time pressure and for issues of moderate importance — though it can sometimes mean nobody gets what they truly need.",
+  avoiding:      "You tend to sidestep or postpone conflict. This can be wise for trivial issues or when emotions run high — but habitual avoidance lets problems grow and signals disengagement to others.",
+  collaborating: "You work with others to find solutions that fully satisfy everyone's concerns. This integrative approach builds trust and surfaces creative options — though it requires time, energy, and willingness from all parties."
+};
+
+let currentQuestion = 0;
+let answers = new Array(QUESTIONS.length).fill(null);
+let screen = "intro"; // intro | quiz | results
+let slideDir = "forward";
+
+const app = document.getElementById("app");
+
+function render() {
+  if (screen === "intro") renderIntro();
+  else if (screen === "quiz") renderQuiz();
+  else renderResults();
+}
+
+function renderIntro() {
+  app.innerHTML = `
+    <div class="intro">
+      <div class="intro-icon">🔍</div>
+      <h1>Conflict Management Styles</h1>
+      <p>Discover how you tend to handle disagreements. Answer 15 short questions — there are no right or wrong responses.</p>
+      <button class="btn btn-primary" onclick="startQuiz()">Begin Assessment →</button>
+    </div>
+  `;
+}
+
+function startQuiz() {
+  screen = "quiz";
+  currentQuestion = 0;
+  slideDir = "forward";
+  render();
+}
+
+function renderQuiz() {
+  const q = currentQuestion;
+  const pct = ((q + 1) / QUESTIONS.length * 100).toFixed(0);
+  const answered = answers[q] !== null;
+  const isLast = q === QUESTIONS.length - 1;
+  const slideClass = slideDir === "forward" ? "slide-enter" : "slide-back";
+
+  app.innerHTML = `
+    <div class="quiz-card">
+      <div class="quiz-header">
+        <div class="progress-row">
+          <span class="progress-label">Question ${q + 1} of ${QUESTIONS.length}</span>
+          <span class="progress-label">${pct}%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" style="width:${pct}%"></div>
+        </div>
+      </div>
+      <div class="quiz-body ${slideClass}">
+        <div class="question-number">Question ${q + 1}</div>
+        <div class="question-text">${QUESTIONS[q]}</div>
+        <div class="options">
+          ${OPTIONS.map(o => `
+            <div class="option ${answers[q] === o.value ? 'selected' : ''}" onclick="selectOption(${o.value})">
+              <div class="option-radio"></div>
+              <div class="option-label">${o.label} <span>— ${o.desc}</span></div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+      <div class="quiz-footer">
+        <button class="btn btn-secondary" onclick="prevQuestion()" ${q === 0 ? 'style="visibility:hidden"' : ''}>← Back</button>
+        ${isLast
+          ? `<button class="btn btn-primary" onclick="showResults()" ${!answered ? 'disabled' : ''}>See Results</button>`
+          : `<button class="btn btn-primary" onclick="nextQuestion()" ${!answered ? 'disabled' : ''}>Next →</button>`
+        }
+      </div>
+    </div>
+  `;
+}
+
+function selectOption(value) {
+  answers[currentQuestion] = value;
+  render();
+}
+
+function nextQuestion() {
+  if (currentQuestion < QUESTIONS.length - 1) {
+    currentQuestion++;
+    slideDir = "forward";
+    render();
+  }
+}
+
+function prevQuestion() {
+  if (currentQuestion > 0) {
+    currentQuestion--;
+    slideDir = "back";
+    render();
+  }
+}
+
+function showResults() {
+  screen = "results";
+  render();
+}
+
+function calcScores() {
+  const scores = {};
+  for (const [key, style] of Object.entries(STYLES)) {
+    scores[key] = style.questions.reduce((sum, qNum) => sum + (answers[qNum - 1] || 0), 0);
+  }
+  return scores;
+}
+
+function renderResults() {
+  const scores = calcScores();
+  const maxScore = Math.max(...Object.values(scores));
+  const dominantKey = Object.keys(scores).find(k => scores[k] === maxScore);
+  const dominant = STYLES[dominantKey];
+
+  const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+
+  app.innerHTML = `
+    <div class="results">
+      <div class="results-header">
+        <h2>Your Results</h2>
+        <p>Here's how you tend to approach conflict</p>
+        <div class="dominant-badge" style="background:${dominant.color}">
+          ${dominant.icon} Dominant Style: ${dominant.name}
+        </div>
+      </div>
+      <div class="score-cards">
+        ${sorted.map(([key, score]) => {
+          const s = STYLES[key];
+          const pct = (score / 12 * 100).toFixed(0);
+          const isTop = score === maxScore;
+          return `
+            <div class="score-card ${isTop ? 'highlight' : ''}" style="border-left-color:${isTop ? s.color : 'transparent'}">
+              <div class="score-icon" style="background:${s.bgLight}">${s.icon}</div>
+              <div class="score-info">
+                <div class="score-name-row">
+                  <span class="score-name" style="color:${s.color}">${s.name}</span>
+                  <span class="score-value" style="color:${s.color}">${score}<span style="font-size:14px;color:var(--text-secondary);font-family:'Source Sans 3';font-weight:400"> / 12</span></span>
+                </div>
+                <div class="score-bar-track">
+                  <div class="score-bar-fill" style="width:${pct}%;background:${s.color}"></div>
+                </div>
+                <div class="score-desc">${DESCRIPTIONS[key]}</div>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+      <div class="restart-row">
+        <button class="btn btn-secondary" onclick="restart()">↺ Retake Assessment</button>
+        <button class="btn btn-primary" onclick="openEmailModal()">✉ Email My Results</button>
+      </div>
+    </div>
+  `;
+
+  // Animate bars from 0
+  requestAnimationFrame(() => {
+    document.querySelectorAll('.score-bar-fill').forEach(bar => {
+      const target = bar.style.width;
+      bar.style.width = '0%';
+      requestAnimationFrame(() => { bar.style.width = target; });
+    });
+  });
+}
+
+/* ── Email Modal ── */
+
+function openEmailModal() {
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.id = 'emailModal';
+  overlay.onclick = (e) => { if (e.target === overlay) closeEmailModal(); };
+
+  overlay.innerHTML = `
+    <div class="modal">
+      <div class="modal-icon">✉</div>
+      <h3>Email Your Results</h3>
+      <p>Enter your email and we'll open a pre-filled message with your scores ready to send.</p>
+      <div class="email-input-group">
+        <input class="email-input" id="emailInput" type="email" placeholder="you@example.com" autocomplete="email" autofocus />
+      </div>
+      <div class="modal-footer">
+        <span class="modal-hint">Opens your default email app</span>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-secondary" onclick="closeEmailModal()" style="padding:11px 20px;font-size:14px">Cancel</button>
+          <button class="btn btn-email" id="sendBtn" onclick="sendEmail()" disabled>Send →</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+
+  const input = document.getElementById('emailInput');
+  const sendBtn = document.getElementById('sendBtn');
+
+  input.addEventListener('input', () => {
+    sendBtn.disabled = !isValidEmail(input.value);
+  });
+
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && isValidEmail(input.value)) sendEmail();
+    if (e.key === 'Escape') closeEmailModal();
+  });
+
+  setTimeout(() => input.focus(), 100);
+}
+
+function closeEmailModal() {
+  const modal = document.getElementById('emailModal');
+  if (modal) modal.remove();
+}
+
+function isValidEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+}
+
+function buildResultsText() {
+  const scores = calcScores();
+  const maxScore = Math.max(...Object.values(scores));
+  const dominantKey = Object.keys(scores).find(k => scores[k] === maxScore);
+  const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+
+  let text = 'CONFLICT MANAGEMENT STYLES — YOUR RESULTS\n';
+  text += '════════════════════════════════════════════\n\n';
+  text += `Dominant Style: ${STYLES[dominantKey].name.toUpperCase()}\n\n`;
+
+  sorted.forEach(([key, score]) => {
+    const s = STYLES[key];
+    const bar = '█'.repeat(score) + '░'.repeat(12 - score);
+    const tag = score === maxScore ? ' ★' : '';
+    text += `${s.name}${tag}\n`;
+    text += `  ${bar}  ${score} / 12\n`;
+    text += `  ${DESCRIPTIONS[key]}\n\n`;
+  });
+
+  text += '════════════════════════════════════════════\n';
+  text += 'Conflict Management Styles Assessment';
+  return text;
+}
+
+function sendEmail() {
+  const email = document.getElementById('emailInput').value.trim();
+  if (!isValidEmail(email)) return;
+
+  const subject = encodeURIComponent('My Conflict Management Styles Results');
+  const body = encodeURIComponent(buildResultsText());
+
+  window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
+  closeEmailModal();
+}
+
+function restart() {
+  answers = new Array(QUESTIONS.length).fill(null);
+  currentQuestion = 0;
+  screen = "intro";
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
